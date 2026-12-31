@@ -1,0 +1,264 @@
+{
+  "meta": {
+    "code": "en",
+    "name": "English",
+    "native": "English",
+    "dir": "ltr"
+  },
+  "page": {
+    "title": "The 27,700-Mile Journey of GPUs",
+    "header_title": "The 27,700-Mile Journey",
+    "header_subtitle": "Silicon to Data Center"
+  },
+  "stats": {
+    "journal_log": "JOURNAL LOG",
+    "borders": "Borders",
+    "distance": "Distance",
+    "countries": "Countries",
+    "timeline": "Timeline",
+    "km_unit": "km"
+  },
+  "step_times": {
+    "step-intro": "0 weeks",
+    "step-brazil": "3 days",
+    "step-china": "2 weeks",
+    "step-malaysia": "3 weeks",
+    "step-germany": "4 weeks",
+    "step-japan": "5 weeks",
+    "step-netherlands": "6 weeks",
+    "step-usa": "7 weeks",
+    "step-taiwan": "10 weeks",
+    "step-korea": "11 weeks",
+    "step-substrates": "12 weeks",
+    "step-assembly": "14 weeks",
+    "step-distribution": "18 weeks",
+    "step-end": "6 months",
+    "step-conclusion": "Complete"
+  },
+  "location": {
+    "current": "Current Location",
+    "global_overview": "Global Overview"
+  },
+  "histogram": {
+    "title": "Country Involvement Count",
+    "empty": "Start journey to see data"
+  },
+  "nav": {
+    "previous": "Previous Step",
+    "next": "Next Step",
+    "start": "Start",
+    "raw_mats": "Raw Mats",
+    "refining": "Refining",
+    "rare_earth": "Rare Earth",
+    "chemicals": "Chemicals",
+    "precision": "Precision",
+    "asml": "ASML",
+    "us_components": "US Components",
+    "fabrication": "Fabrication",
+    "hbm": "HBM",
+    "assembly": "Assembly",
+    "logistics": "Logistics",
+    "end": "End",
+    "conclusion": "Conclusion",
+    "substrates": "Substrates"
+  },
+  "controls": {
+    "theme_toggle": "Toggle theme",
+    "language_label": "Language",
+    "play": "Play tour",
+    "pause": "Pause tour",
+    "reset": "Reset view",
+    "zoom_in": "Zoom in",
+    "zoom_out": "Zoom out",
+    "auto_rotate": "Auto-rotate globe"
+  },
+  "sections": {
+    "step-intro": {
+      "title": "The Invisible Supply Chain",
+      "paragraphs": [
+        "A single GPU is not a product of one nation, but a symphony of global logistics. It crosses 80–90 borders and travels over 27,700 miles before it reaches a data center.",
+        "Scroll to follow the journey from raw sand to finished AI hardware."
+      ]
+    },
+    "step-brazil": {
+      "kicker": "Silicon: Border 1",
+      "title": "The Raw Beginning",
+      "paragraphs": [
+        "The journey starts with quartz sand mined in Brazil. This ultra-pure silica is the foundational element from which all integrated circuits are born."
+      ],
+      "risk": "Silicon metal has several sources, but the high-purity quartz for crystal-growing crucibles comes from very few sites, notably Spruce Pine in the US."
+    },
+    "step-china": {
+      "kicker": "Silicon: Border 2 & 3",
+      "title": "Metallurgical Refining",
+      "paragraphs": [
+        "The raw material arrives in China, where it becomes metallurgical silicon and then polysilicon. China makes most solar-grade polysilicon; the ultra-pure grade used for chips is led by Germany's Wacker, US-based Hemlock and Japan's Tokuyama. This route is illustrative."
+      ],
+      "risk": "Chip-grade polysilicon needs long customer qualification, so a supplier cannot be swapped quickly."
+    },
+    "step-malaysia": {
+      "kicker": "Rare Earths: Border 5 & 6",
+      "title": "Separation & Processing",
+      "paragraphs": [
+        "Rare earth ore is mined in Australia and shipped to Malaysia for processing. Lynas operates the largest rare earth processing plant outside China, supplying critical elements like neodymium and praseodymium used in magnet motors and high-precision equipment."
+      ],
+      "risk": "China dominates rare earth separation; Lynas is the main large alternative."
+    },
+    "step-germany": {
+      "kicker": "Chemicals & Optics: Border 8",
+      "title": "Chemicals & Optics",
+      "paragraphs": [
+        "Germany supplies high-purity process chemicals (Merck, BASF) and two things EUV lithography cannot do without: ZEISS mirror optics and the TRUMPF high-power CO2 laser."
+      ],
+      "risk": "No ready substitute exists for EUV mirror optics or the drive laser."
+    },
+    "step-japan": {
+      "kicker": "Chemicals & Slicers: Border 9 & 12",
+      "title": "Photoresist & Crystal Growing",
+      "paragraphs": [
+        "Japan is a hub for high-tech materials and equipment manufacturing. Shin-Etsu and SUMCO produce the majority of the world's monocrystalline silicon ingots, while JSR and Tokyo Ohka Kogyo dominate the EUV photoresist market."
+      ],
+      "risk": "Japanese firms hold large shares of silicon wafers and advanced photoresists."
+    },
+    "step-netherlands": {
+      "kicker": "Equipment: Phase 3",
+      "title": "The EUV Machine Assembly",
+      "paragraphs": [
+        "The most complex machine ever built is assembled in the Netherlands. ASML's EUV lithography systems ship at over $200M per unit, weigh 180 metric tonnes, and require three cargo jets (747s) to deliver — without them, sub-7nm chips cannot be manufactured."
+      ],
+      "risk": "ASML is the only maker of EUV lithography machines."
+    },
+    "step-usa": {
+      "kicker": "US Components: Phase 3",
+      "title": "Light Sources & Vacuum Systems",
+      "paragraphs": [
+        "US suppliers feed both the equipment and the design side. Cymer in San Diego, owned by ASML, builds the EUV light source; Applied Materials, Lam Research and KLA supply fab tools; Synopsys and Cadence supply chip design software."
+      ],
+      "risk": "US export controls and design software reach across the whole chain."
+    },
+    "step-taiwan": {
+      "kicker": "Phase 3 & 4",
+      "title": "Fabrication (The Fab)",
+      "paragraphs": [
+        "The EUV machine arrives in Taiwan, joined by chemicals and wafers from abroad. TSMC's annual capacity exceeded 17 million 12-inch-equivalent wafers in 2025. One wafer yields only a few dozen of the largest GPU dies, which are then joined to memory by TSMC's CoWoS advanced packaging."
+      ],
+      "risk": "Most leading-edge AI chips are made and packaged here."
+    },
+    "step-korea": {
+      "kicker": "Phase 5: HBM Memory",
+      "title": "Memory Stack Assembly",
+      "paragraphs": [
+        "High Bandwidth Memory (HBM) is stacked and shipped to Taiwan. SK hynix and Samsung in South Korea, with US-based Micron, supply it. Each stack connects 8 to 16 DRAM dies with thousands of through-silicon vias and moves more than 1 TB of data per second."
+      ],
+      "risk": "Three companies supply nearly all HBM, and demand has outrun supply."
+    },
+    "step-substrates": {
+      "kicker": "Phase 6: Substrates",
+      "title": "Advanced Packaging Materials",
+      "paragraphs": [
+        "The substrate carries the chip and routes thousands of high-speed signals to the circuit board. Japan's Ibiden and Shinko and Taiwan's Unimicron are leading makers, and most rely on ABF insulating film from Japan's Ajinomoto."
+      ],
+      "risk": "Few suppliers, and new capacity takes years to build."
+    },
+    "step-assembly": {
+      "kicker": "Phase 5 & 7",
+      "title": "Final Card Assembly",
+      "paragraphs": [
+        "Packaged chips and memory become finished hardware. AI accelerators are built into servers by firms such as Foxconn, Quanta and Wistron; consumer graphics cards are assembled largely in China and Vietnam, with coolers, power circuits and circuit boards."
+      ],
+      "risk": "Assembly can move between countries more easily than any stage above."
+    },
+    "step-distribution": {
+      "kicker": "Phase 8",
+      "title": "The Logistics Hub",
+      "paragraphs": [
+        "Finished hardware moves through hubs such as Singapore. Its port handled about 44.7 million containers (TEU) in 2025, and the Tuas mega-port is planned to reach 65 million TEU of capacity in the 2040s. High-value AI chips mostly travel by air."
+      ],
+      "risk": "Cargo can be rerouted through other hubs, at a cost in time and money."
+    },
+    "step-end": {
+      "kicker": "Phase 8",
+      "title": "Data Center Deployment",
+      "paragraphs": [
+        "The final leg crosses the Pacific to Los Angeles. From there, hardware goes to large data centres in states such as Virginia, Texas and Arizona, joining clusters of tens of thousands of GPUs. Grid power is now often the limit on how fast they can be switched on."
+      ],
+      "risk": "Power, cooling and grid connections limit deployment."
+    },
+    "step-conclusion": {
+      "title": "The Full Picture",
+      "paragraphs": [
+        "One disruption — a trade dispute, export control, war or natural disaster — spreads along this whole 27,700-mile chain. The GPU is a triumph of multinational coordination, built on one of the most geopolitically fragile supply chains ever created."
+      ]
+    }
+  },
+  "ui": {
+    "illustrative": "Route and counters are illustrative: many of these flows run in parallel.",
+    "mi_unit": "mi",
+    "units": "Switch km / miles",
+    "fullscreen": "Full screen",
+    "help": "Keyboard shortcuts",
+    "sources": "Sources",
+    "close": "Close",
+    "risk_map": "Chokepoint risk map",
+    "players": "Key players",
+    "chokepoint": "Supply concentration",
+    "simulate": "Simulate a disruption",
+    "stop_sim": "End simulation",
+    "blocked": "Downstream stages blocked: {n}",
+    "countries_panel": "Stages per country",
+    "stage": "Stage",
+    "photo": "Photo",
+    "menu": "Stages",
+    "level": {
+      "2": "Moderate",
+      "3": "High",
+      "4": "Severe",
+      "5": "Critical"
+    },
+    "sources_note": "Figures checked in December 2026. Links need internet; the app itself does not.",
+    "keys": [
+      "Previous / next stage",
+      "First / last stage",
+      "Play / pause tour",
+      "Reset view",
+      "Zoom in / out",
+      "Toggle theme"
+    ],
+    "photos": "Photos",
+    "get_photos": "Download real photos",
+    "add_photos": "Add my photos",
+    "add_photo": "Add photo",
+    "save_copy": "Save offline copy with photos",
+    "clear_photos": "Remove stored photos",
+    "downloading": "Downloading photos {n}/{m}",
+    "photos_ready": "{n} of {m} stages have photos, saved for offline use",
+    "photos_fail": "Could not download. Connect to the internet and try again.",
+    "no_photo": "No photo yet",
+    "toggle_text": "Show or hide text",
+    "photos_note": "Photos come from Wikimedia Commons with author and licence. Your own photos are shown first.",
+    "route": "Route",
+    "about": "About",
+    "delay": "Seconds per scene in auto run",
+    "about_scope": "The MIT License covers this app's code and text. Libraries, fonts, map data and photos keep their own licences, shown with them or in the licenses and images folders."
+  },
+  "countries": {
+    "BR": "Brazil",
+    "CN": "China",
+    "AU": "Australia",
+    "MY": "Malaysia",
+    "DE": "Germany",
+    "JP": "Japan",
+    "NL": "Netherlands",
+    "US": "United States",
+    "TW": "Taiwan",
+    "KR": "South Korea",
+    "VN": "Vietnam",
+    "SG": "Singapore"
+  },
+  "loading": {
+    "globe": "Loading globe data..."
+  },
+  "errors": {
+    "map": "Error loading map data."
+  }
+}

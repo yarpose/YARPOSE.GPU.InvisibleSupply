@@ -1,0 +1,12 @@
+/* All fonts are local, SIL OFL 1.1. See licenses/. */
+@font-face{font-family:'Vazirmatn';font-weight:400;font-display:swap;src:url('Vazirmatn-Regular.woff2') format('woff2')}
+@font-face{font-family:'Vazirmatn';font-weight:500;font-display:swap;src:url('Vazirmatn-Medium.woff2') format('woff2')}
+@font-face{font-family:'Vazirmatn';font-weight:600 700;font-display:swap;src:url('Vazirmatn-Bold.woff2') format('woff2')}
+@font-face{font-family:'Noto Sans Devanagari';font-weight:400 500;font-display:swap;src:url('NotoSansDevanagari-Regular.woff2') format('woff2')}
+@font-face{font-family:'Noto Sans Devanagari';font-weight:600 700;font-display:swap;src:url('NotoSansDevanagari-Bold.woff2') format('woff2')}
+@font-face{font-family:'Noto Nastaliq Urdu';font-weight:400 500;font-display:swap;src:url('NotoNastaliqUrdu-400.woff2') format('woff2')}
+@font-face{font-family:'Noto Nastaliq Urdu';font-weight:600 700;font-display:swap;src:url('NotoNastaliqUrdu-700.woff2') format('woff2')}
+@font-face{font-family:'Noto Sans SC';font-weight:400 500;font-display:swap;src:url('NotoSansSC-400.woff2') format('woff2')}
+@font-face{font-family:'Noto Sans SC';font-weight:600 700;font-display:swap;src:url('NotoSansSC-700.woff2') format('woff2')}
+@font-face{font-family:'Noto Sans SC';font-weight:400 500;font-display:swap;src:url('NotoSansSC-400-extra.woff2') format('woff2');unicode-range:U+9568}
+@font-face{font-family:'Noto Sans SC';font-weight:600 700;font-display:swap;src:url('NotoSansSC-700-extra.woff2') format('woff2');unicode-range:U+9568}

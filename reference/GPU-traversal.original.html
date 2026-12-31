@@ -1,0 +1,1520 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The 27,700-Mile Journey of GPUs</title>
+<!-- D3 v3 and TopoJSON from reliable CDNs -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/3.5.17/d3.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/topojson/1.6.20/topojson.min.js"></script>
+
+<style type="text/css">
+  :root {
+    --bg-color: #0b0d17;
+    --text-color: #e0e6ed;
+    --accent-color: #00d2ff;
+    --accent-dim: rgba(0, 210, 255, 0.2);
+    --land-color: #A98B6F;
+    --card-bg: #15192b;
+    --font-main: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    --font-mono: 'Courier New', Courier, monospace;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    background-color: var(--bg-color);
+    color: var(--text-color);
+    font-family: var(--font-main);
+    overflow: hidden;
+    height: 100vh;
+  }
+
+  /* --- Layout --- */
+  header {
+    padding: 15px 30px;
+    background: rgba(11, 13, 23, 0.95);
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+    position: fixed;
+    top: 0;
+    width: 100%;
+    z-index: 1000;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  h1 {
+    font-size: 1.4rem;
+    color: #fff;
+    font-weight: 600;
+  }
+
+  h1 span { color: var(--accent-color); }
+
+  .main-container {
+    display: flex;
+    height: 100vh;
+    margin-top: 60px;
+  }
+
+  /* --- Left Panel Structure --- */
+  .left-panel {
+    flex: 1;
+    position: relative; /* Anchor for fixed nav */
+    display: flex;
+    flex-direction: column;
+    background: linear-gradient(180deg, rgba(11,13,23,0) 0%, rgba(11,13,23,1) 10%);
+  }
+
+  /* --- Content Area (Left) --- */
+  .content-scroll {
+    flex: 1;
+    overflow-y: auto;
+    padding: 40px 60px 120px 60px; /* Extra bottom padding */
+    scroll-behavior: smooth;
+  }
+
+  .content-scroll::-webkit-scrollbar { width: 8px; }
+  .content-scroll::-webkit-scrollbar-track { background: var(--bg-color); }
+  .content-scroll::-webkit-scrollbar-thumb { background: #333; border-radius: 4px; }
+  .content-scroll::-webkit-scrollbar-thumb:hover { background: var(--accent-color); }
+
+  article section {
+    margin-bottom: 100vh; 
+    padding: 2rem;
+    background: var(--card-bg);
+    border-radius: 12px;
+    border: 1px solid rgba(255,255,255,0.05);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    opacity: 0.3; /* Dim inactive */
+    transform: scale(0.95);
+    transition: all 0.6s cubic-bezier(0.25, 0.8, 0.25, 1);
+  }
+
+  article section.active {
+    opacity: 1;
+    transform: scale(1.0);
+    border-color: var(--accent-color);
+    box-shadow: 0 15px 40px rgba(0, 210, 255, 0.15);
+  }
+
+  h2 { color: var(--accent-color); margin-bottom: 1rem; font-size: 1.8rem; }
+  h3 { color: var(--land-color); margin-top: 1.5rem; margin-bottom: 0.5rem; font-size: 1.1rem; text-transform: uppercase; letter-spacing: 1px; font-weight: bold; }
+  p { line-height: 1.6; margin-bottom: 1rem; color: #ccc; font-size: 1rem; }
+
+  ul { list-style: none; margin-left: 0; background: rgba(0,0,0,0.2); padding: 15px; border-radius: 8px; }
+  li { margin-bottom: 0.8rem; padding-left: 25px; position: relative; color: #aebbd1; font-size: 0.95rem; }
+  li::before { content: "➜"; position: absolute; left: 0; color: var(--accent-color); }
+
+  .image-container { margin: 1.5rem 0; text-align: center; background: #000; border-radius: 8px; overflow: hidden; border: 1px solid #333; }
+  .image-container img { max-width: 100%; height: auto; display: block; }
+  .image-caption { padding: 8px; font-size: 0.8rem; color: #888; font-style: italic; text-align: left; background: #1a1d2e; }
+
+  /* --- Navigation Dock --- */
+  .nav-dock {
+    position: fixed;
+    bottom: 20px;
+    left: 25%;
+    transform: translateX(-50%);
+    background: rgba(20, 25, 40, 0.95);
+    border: 1px solid rgba(255,255,255,0.15);
+    padding: 14px 24px;
+    border-radius: 50px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    backdrop-filter: blur(12px);
+    z-index: 9999;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.9), 0 0 20px rgba(0, 210, 255, 0.1);
+    max-width: 45%;
+  }
+
+  .nav-arrow {
+    background: var(--accent-dim);
+    border: 1px solid var(--accent-color);
+    color: var(--accent-color);
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 1.2rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+    flex-shrink: 0;
+  }
+
+  .nav-arrow:hover {
+    background: var(--accent-color);
+    color: #000;
+    box-shadow: 0 0 10px var(--accent-color);
+  }
+
+  .nav-items-container {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    max-width: 600px;
+    padding: 2px;
+    scrollbar-width: none; /* Firefox */
+  }
+  .nav-items-container::-webkit-scrollbar { display: none; }
+
+  .nav-btn {
+    background: transparent;
+    border: 1px solid rgba(255,255,255,0.1);
+    color: #aaa;
+    cursor: pointer;
+    font-size: 0.75rem;
+    font-family: var(--font-main);
+    padding: 6px 12px;
+    border-radius: 20px;
+    transition: all 0.3s ease;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .nav-btn:hover {
+    background: rgba(255,255,255,0.1);
+    color: #fff;
+    border-color: #fff;
+  }
+
+  .nav-btn.active {
+    background: var(--accent-color);
+    color: #000;
+    font-weight: bold;
+    border-color: var(--accent-color);
+    box-shadow: 0 0 10px rgba(0, 210, 255, 0.3);
+  }
+
+  /* --- Globe Area (Right) --- */
+  .globe-wrapper {
+    flex: 1;
+    height: calc(100vh - 60px);
+    background: radial-gradient(circle at center, #1a1e2e 0%, #050508 100%);
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+
+  /* --- Transparent Stats Panel --- */
+  .stats-panel {
+    position: absolute;
+    top: 30px;
+    right: 30px;
+    width: 220px;
+    background: rgba(11, 13, 23, 0.45);
+    border: 1px solid rgba(255,255,255,0.1);
+    padding: 20px;
+    border-radius: 8px;
+    pointer-events: none; 
+    backdrop-filter: blur(4px); 
+    -webkit-backdrop-filter: blur(4px);
+    color: #fff;
+    z-index: 100;
+  }
+
+  .stats-title {
+    color: #ccc;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 10px;
+    border-bottom: 1px solid rgba(255,255,255,0.2);
+    padding-bottom: 4px;
+    text-shadow: 0 2px 4px rgba(0,0,0,0.8);
+  }
+
+  .stat-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 6px;
+  }
+
+  .stat-label {
+    color: #eee;
+    font-size: 0.85rem;
+    text-shadow: 0 1px 3px rgba(0,0,0,0.8);
+  }
+
+  .stat-value {
+    font-family: var(--font-mono);
+    font-size: 1.1rem;
+    color: var(--accent-color);
+    font-weight: bold;
+    text-shadow: 0 0 5px rgba(0,0,0,0.5);
+  }
+
+  .stat-unit {
+    font-size: 0.7rem;
+    color: #ddd;
+    margin-left: 2px;
+    text-shadow: 0 1px 3px rgba(0,0,0,0.8);
+  }
+
+  /* --- Histogram Panel (Southwest) --- */
+  .histogram-panel {
+    position: absolute;
+    bottom: 20px;
+    left: 20px;
+    width: 450px;
+    max-height: 320px;
+    background: rgba(11, 13, 23, 0.45);
+    border: 1px solid rgba(255,255,255,0.1);
+    padding: 18px;
+    border-radius: 10px;
+    pointer-events: auto;
+    backdrop-filter: blur(4px); 
+    -webkit-backdrop-filter: blur(4px);
+    color: #fff;
+    z-index: 100;
+    overflow: visible;
+  }
+
+  .histogram-title {
+    color: #ccc;
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 12px;
+    border-bottom: 1px solid rgba(255,255,255,0.2);
+    padding-bottom: 6px;
+    font-weight: bold;
+  }
+
+  .histogram-chart-wrapper {
+    display: flex;
+    height: 180px;
+    gap: 8px;
+  }
+
+  .histogram-yaxis {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: flex-end;
+    padding-right: 8px;
+    border-right: 1px solid rgba(255,255,255,0.2);
+    height: 165px;
+    flex-shrink: 0;
+  }
+
+  .yaxis-label {
+    font-size: 0.65rem;
+    color: #888;
+    font-family: var(--font-mono);
+  }
+
+  .histogram-chart {
+    display: flex;
+    align-items: flex-end;
+    gap: 6px;
+    height: 165px;
+    padding: 0 0 15px 0;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: thin;
+    cursor: grab;
+    flex: 1;
+  }
+  
+  .histogram-chart:active {
+    cursor: grabbing;
+  }
+
+  .histogram-chart::-webkit-scrollbar {
+    height: 6px;
+  }
+  .histogram-chart::-webkit-scrollbar-track {
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 3px;
+  }
+  .histogram-chart::-webkit-scrollbar-thumb {
+    background: #33CC33;
+    border-radius: 3px;
+  }
+  .histogram-chart::-webkit-scrollbar-thumb:hover {
+    background: #66FF66;
+  }
+
+  .bar-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 36px;
+    flex-shrink: 0;
+  }
+
+  .bar {
+    width: 28px;
+    background: linear-gradient(to top, #33CC33, #66FF66);
+    border-radius: 4px 4px 0 0;
+    transition: all 0.3s ease;
+    min-height: 3px;
+    position: relative;
+  }
+  
+  .bar:hover {
+    background: linear-gradient(to top, #44DD44, #88FF88);
+    box-shadow: 0 0 10px rgba(51, 204, 51, 0.5);
+  }
+
+  .bar-label {
+    font-size: 0.75rem;
+    color: #aaa;
+    margin-top: 5px;
+    text-align: center;
+    white-space: nowrap;
+  }
+
+  .bar-flag {
+    font-size: 1.3rem;
+    margin-top: 3px;
+  }
+
+  .bar-count {
+    font-size: 0.75rem;
+    color: var(--accent-color);
+    font-weight: bold;
+    margin-bottom: 3px;
+  }
+
+  /* --- D3 Globe Styles --- */
+  .water { fill: #00248F; stroke: none; }
+  .land { fill: #A98B6F; stroke: #443322; stroke-width: 0.5px; cursor: grab; }
+  .land:active { cursor: grabbing; }
+  .focused { fill: #33CC33 !important; stroke: #fff; stroke-width: 1px; }
+
+  /* Flight Path Arc */
+  .flight-arc {
+    fill: none;
+    stroke: var(--accent-color);
+    stroke-width: 1.5px;
+    stroke-dasharray: 5, 5; /* Dashed lines for single journey */
+    opacity: 0.8;
+    pointer-events: none;
+    filter: drop-shadow(0 0 3px var(--accent-color));
+  }
+
+  /* Full History Arcs (The Web) */
+  .history-arc {
+    fill: none;
+    stroke: #ff4444;
+    stroke-width: 2px;
+    opacity: 0.6;
+    pointer-events: none;
+    filter: drop-shadow(0 0 3px #ff4444);
+  }
+
+  /* Location Markers - Static dots, no blinking */
+  .location-dot {
+    fill: #33CC33; 
+    stroke: #fff; 
+    stroke-width: 2px; 
+    opacity: 0; 
+    transition: opacity 0.5s; 
+    pointer-events: none;
+  }
+  .location-dot.prev { 
+    fill: #ffaa00; 
+    opacity: 0.7;
+  }
+  .location-dot.active { 
+    opacity: 1;
+    /* Removed pulsing animation */
+  }
+  
+  /* Conclusion pulsing dots */
+  .conclusion-dot {
+    fill: #33CC33; 
+    stroke: #fff; 
+    stroke-width: 1.5px;
+    opacity: 0;
+    pointer-events: none;
+    filter: drop-shadow(0 0 4px #33CC33);
+  }
+  
+  .conclusion-dot.pulsing {
+    opacity: 1;
+    animation: pulse-glow 2s ease-in-out infinite;
+  }
+  
+  @keyframes pulse-glow {
+    0% { 
+      opacity: 1; 
+      stroke-width: 1.5px;
+      filter: drop-shadow(0 0 4px #33CC33);
+    }
+    50% { 
+      opacity: 0.6;
+      stroke-width: 2.5px;
+      filter: drop-shadow(0 0 12px #66FF66);
+    }
+    100% { 
+      opacity: 1;
+      stroke-width: 1.5px;
+      filter: drop-shadow(0 0 4px #33CC33);
+    }
+  }
+
+  .globe-overlay {
+    position: absolute; bottom: 20px; left: 490px; pointer-events: none;
+    background: rgba(0,0,0,0.5); border: 1px solid rgba(255,255,255,0.2); padding: 15px; border-radius: 8px;
+    backdrop-filter: blur(4px);
+  }
+  .globe-label { color: #ccc; font-size: 0.8rem; text-transform: uppercase; display: block; }
+  .globe-value { color: #fff; font-size: 1.2rem; font-weight: bold; display: block; text-shadow: 0 2px 4px rgba(0,0,0,1); }
+
+  .tooltip { position: absolute; display: none; background: rgba(0,0,0,0.8); color: #fff; padding: 5px 10px; border-radius: 4px; pointer-events: none; border: 1px solid var(--accent-color); font-size: 12px; z-index: 10; }
+
+  /* Mobile */
+  @media (max-width: 900px) {
+    .main-container { flex-direction: column; }
+    .left-panel { height: 60vh; order: 2; }
+    .globe-wrapper { height: 40vh; order: 1; }
+    article section { margin-bottom: 60px; }
+    .stats-panel { top: 10px; right: 10px; width: 160px; padding: 10px; background: rgba(11, 13, 23, 0.9); }
+    .stat-value { font-size: 0.9rem; }
+    .nav-dock { 
+      bottom: 10px; 
+      left: 50%;
+      max-width: 95%; 
+      padding: 10px; 
+      transform: translateX(-50%);
+    }
+    .nav-btn { font-size: 0.65rem; padding: 4px 8px; }
+    .histogram-panel { display: none; }
+    .globe-overlay { left: 10px; bottom: 10px; }
+  }
+</style>
+</head>
+<body>
+
+  <header>
+    <h1>The <span>27,700-Mile</span> Journey</h1>
+    <div style="font-size: 0.9rem; color: #888;">Silicon to Data Center</div>
+  </header>
+
+  <div class="main-container">
+    
+    <!-- Left Panel -->
+    <div class="left-panel">
+      <article class="content-scroll" id="scroll-container">
+        
+        <!-- SECTIONS -->
+        <!-- Intro - No specific location, global overview -->
+        <section id="step-intro" class="step" data-lat="" data-lon="" data-name="Global Supply Chain"
+                 data-stat-borders="0" data-stat-km="0" data-stat-countries="0" data-stat-time="0 weeks"
+                 data-country-code="global" data-country-name="Global" data-is-intro="true">
+          <h2>The Invisible Supply Chain</h2>
+          <p>A single GPU is not a product of one nation, but a symphony of global logistics. It crosses 80–90 borders and travels over 27,700 miles before it reaches a data center.</p>
+          <p>Scroll to follow the journey from raw sand to finished AI hardware.</p>
+          <div class="image-container">
+            <img src="images/1.jpg" alt="Global Network">
+            <div class="image-caption">Source: ExtremeTech</div>
+          </div>
+        </section>
+
+        <!-- Brazil -->
+        <section id="step-brazil" class="step" data-lat="-14.23" data-lon="-51.92" data-name="Brazil"
+                 data-stat-borders="1" data-stat-km="500" data-stat-countries="1" data-stat-time="3 days"
+                 data-country-code="BR" data-country-name="Brazil">
+          <h3>Silicon: Border 1</h3>
+          <h2>The Raw Beginning</h2>
+          <p>The journey starts with quartz sand mined in Brazil.</p>
+          <div class="image-container">
+            <img src="images/2.jpg" alt="Quartz Mine">
+			<img src="images/2.2.jpg" alt="Quartz Mine">
+            <div class="image-caption">Source: Brazil Mining Operations</div>
+          </div>
+        </section>
+
+        <!-- China Xinjiang -->
+        <section id="step-china" class="step" data-lat="41.11" data-lon="85.24" data-name="China (Xinjiang)"
+                 data-stat-borders="2" data-stat-km="18,500" data-stat-countries="2" data-stat-time="2 weeks"
+                 data-country-code="CN" data-country-name="China">
+          <h3>Silicon: Border 2 & 3</h3>
+          <h2>Metallurgical Refining</h2>
+          <p>The raw material arrives in China. Here it is converted into metallurgical silicon and then further refined into polysilicon.</p>
+          <div class="image-container">
+            <img src="images/3.png" alt="Polysilicon Refinery">
+			<img src="images/3.2.jpg" alt="Polysilicon Refinery">
+            <div class="image-caption">Source: IndexBox (2025) & canalsolar</div>
+          </div>
+        </section>
+
+        <!-- Malaysia -->
+        <section id="step-malaysia" class="step" data-lat="4.21" data-lon="101.97" data-name="Malaysia (Lynas)"
+                 data-stat-borders="6" data-stat-km="21,000" data-stat-countries="4" data-stat-time="3 weeks"
+                 data-country-code="MY" data-country-name="Malaysia">
+          <h3>Rare Earths: Border 5 & 6</h3>
+          <h2>Separation & Processing</h2>
+          <p>Rare earth ore is mined in Australia and shipped to Malaysia for processing.</p>
+          <div class="image-container">
+            <img src="images/4.png" alt="Chemical Processing">
+            <div class="image-caption">Source: Quartz Media Network</div>
+          </div>
+        </section>
+
+        <!-- Germany -->
+        <section id="step-germany" class="step" data-lat="51.16" data-lon="10.45" data-name="Germany"
+                 data-stat-borders="7" data-stat-km="24,000" data-stat-countries="5" data-stat-time="4 weeks"
+                 data-country-code="DE" data-country-name="Germany">
+          <h3>Photoresist Chemicals: Border 8</h3>
+          <h2>Chemical Precursors</h2>
+          <p>Chemical precursors are manufactured in Germany.</p>
+          <div class="image-container">
+            <img src="https://picsum.photos/seed/chemistry/800/400.jpg" alt="Chemical Plant">
+            <div class="image-caption">Source: Chemical Manufacturing Industry</div>
+          </div>
+        </section>
+
+        <!-- Japan -->
+        <section id="step-japan" class="step" data-lat="36.20" data-lon="138.25" data-name="Japan"
+                 data-stat-borders="12" data-stat-km="26,500" data-stat-countries="6" data-stat-time="5 weeks"
+                 data-country-code="JP" data-country-name="Japan">
+          <h3>Chemicals & Slicers: Border 9 & 12</h3>
+          <h2>Photoresist & Crystal Growing</h2>
+          <p>Japan is a hub for high-tech materials and equipment manufacturing.</p>
+          <div class="image-container">
+            <img src="https://picsum.photos/seed/factory-jp/800/400.jpg" alt="High Tech Factory">
+            <div class="image-caption">Source: Japanese Precision Manufacturing</div>
+          </div>
+        </section>
+
+        <!-- Netherlands -->
+        <section id="step-netherlands" class="step" data-lat="52.13" data-lon="5.29" data-name="Netherlands (ASML)"
+                 data-stat-borders="20" data-stat-km="28,500" data-stat-countries="7" data-stat-time="6 weeks"
+                 data-country-code="NL" data-country-name="Netherlands">
+          <h3>Equipment: Phase 3</h3>
+          <h2>The EUV Machine Assembly</h2>
+          <p>The most complex machine ever built is assembled in the Netherlands.</p>
+          <div class="image-container">
+            <img src="images/7.jpg" alt="ASML EUV Machine">
+			<img src="images/7.2.jpg" alt="ASML EUV Machine">
+            <div class="image-caption">Source: ASML & Intel Corporation</div>
+          </div>
+        </section>
+
+        <!-- USA (San Diego) -->
+        <section id="step-usa" class="step" data-lat="32.71" data-lon="-117.16" data-name="USA (San Diego)"
+                 data-stat-borders="25" data-stat-km="35,000" data-stat-countries="8" data-stat-time="7 weeks"
+                 data-country-code="US" data-country-name="USA">
+          <h3>US Components: Phase 3</h3>
+          <h2>Light Sources & Vacuum Systems</h2>
+          <p>Critical components are manufactured in the US and shipped to the Netherlands.</p>
+          <div class="image-container">
+            <img src="https://picsum.photos/seed/cymer/800/400.jpg" alt="US Semiconductor Components">
+            <div class="image-caption">Source: US Semiconductor Equipment Suppliers</div>
+          </div>
+        </section>
+
+        <!-- Taiwan (Fab) -->
+        <section id="step-taiwan" class="step" data-lat="23.69" data-lon="120.96" data-name="Taiwan (TSMC)"
+                 data-stat-borders="40" data-stat-km="40,000" data-stat-countries="10" data-stat-time="10 weeks"
+                 data-country-code="TW" data-country-name="Taiwan">
+          <h3>Phase 3 & 4</h3>
+          <h2>Fabrication (The Fab)</h2>
+          <p>The assembled EUV machine arrives in Taiwan. Chemicals from US, Japan, Germany arrive here.</p>
+          <div class="image-container">
+            <img src="https://picsum.photos/seed/tsmc-fab/800/400.jpg" alt="TSMC Cleanroom">
+            <div class="image-caption">Source: TSMC Foundry Operations</div>
+          </div>
+        </section>
+
+        <!-- South Korea (HBM) -->
+        <section id="step-korea" class="step" data-lat="35.90" data-lon="127.76" data-name="South Korea (HBM)"
+                 data-stat-borders="48" data-stat-km="41,500" data-stat-countries="11" data-stat-time="11 weeks"
+                 data-country-code="KR" data-country-name="South Korea">
+          <h3>Phase 5: HBM Memory</h3>
+          <h2>Memory Stack Assembly</h2>
+          <p>High Bandwidth Memory (HBM) is assembled in South Korea before being shipped to Taiwan.</p>
+          <div class="image-container">
+            <img src="https://picsum.photos/seed/korea-hbm/800/400.jpg" alt="Memory Chip Assembly">
+            <div class="image-caption">Source: SK Hynix Manufacturing</div>
+          </div>
+        </section>
+
+        <!-- Substrates (Japan) -->
+        <section id="step-substrates" class="step" data-lat="35.6" data-lon="139.6" data-name="Japan (Substrates)"
+                 data-stat-borders="55" data-stat-km="42,500" data-stat-countries="12" data-stat-time="12 weeks"
+                 data-country-code="JP" data-country-name="Japan">
+          <h3>Phase 6: Substrates</h3>
+          <h2>Advanced Packaging Materials</h2>
+          <p>The physical boards that hold the chip (substrates) are manufactured in Japan.</p>
+          <div class="image-container">
+            <img src="https://picsum.photos/seed/substrate/800/400.jpg" alt="PCB Substrate">
+            <div class="image-caption">Source: Unimicron/Ibiden Packaging</div>
+          </div>
+        </section>
+
+        <!-- Assembly (Vietnam) -->
+        <section id="step-assembly" class="step" data-lat="14.05" data-lon="108.27" data-name="Vietnam (Assembly)"
+                 data-stat-borders="65" data-stat-km="44,000" data-stat-countries="13" data-stat-time="14 weeks"
+                 data-country-code="VN" data-country-name="Vietnam">
+          <h3>Phase 5 & 7</h3>
+          <h2>Final Card Assembly</h2>
+          <p>The packaged chips and memory are sent to Vietnam or China for final assembly into the graphics card.</p>
+          <div class="image-container">
+            <img src="https://picsum.photos/seed/assembly-line/800/400.jpg" alt="Final Assembly Line">
+            <div class="image-caption">Source: OEM Manufacturing Facilities</div>
+          </div>
+        </section>
+
+        <!-- Singapore (Logistics) -->
+        <section id="step-distribution" class="step" data-lat="1.35" data-lon="103.81" data-name="Singapore (Logistics)"
+                 data-stat-borders="75" data-stat-km="45,000" data-stat-countries="14" data-stat-time="18 weeks"
+                 data-country-code="SG" data-country-name="Singapore">
+          <h3>Phase 8</h3>
+          <h2>The Logistics Hub</h2>
+          <p>Finished cards are shipped through Singapore, a major global logistics hub.</p>
+          <div class="image-container">
+            <img src="https://picsum.photos/seed/singapore-port/800/400.jpg" alt="Shipping Containers">
+            <div class="image-caption">Source: Singapore Port Authority</div>
+          </div>
+        </section>
+
+        <!-- USA (Destination) -->
+        <section id="step-end" class="step" data-lat="34.05" data-lon="-118.24" data-name="Los Angeles (Destination)"
+                 data-stat-borders="90" data-stat-km="44,500" data-stat-countries="15" data-stat-time="6 months"
+                 data-country-code="US" data-country-name="USA">
+          <h3>Phase 8</h3>
+          <h2>Data Center Deployment</h2>
+          <p>The final leg of the journey. Crossing the Pacific Ocean to reach the Port of Los Angeles.</p>
+          <div class="image-container">
+            <img src="https://picsum.photos/seed/datacenter/800/400.jpg" alt="Data Center Servers">
+            <div class="image-caption">Source: Hyperscale Infrastructure</div>
+          </div>
+        </section>
+
+        <!-- Conclusion -->
+        <section id="step-conclusion" class="step" data-lat="" data-lon="" data-name="Conclusion"
+                 data-stat-borders="90" data-stat-km="44,500" data-stat-countries="15" data-stat-time="Complete"
+                 data-country-code="global" data-country-name="Global" data-is-conclusion="true">
+          <h2>The Full Picture</h2>
+          <p>Any single disruption—trade disputes, export controls, wars, or natural disasters—propagates backward through this entire 27,000-mile chain.</p>
+          <div class="image-container">
+            <img src="images/end.png" alt="Global Network">
+            <div class="image-caption">Source: medium @Wang.Daniel</div>
+          </div>
+		</section>
+
+      </article>
+
+      <!-- Navigation Dock -->
+      <div class="nav-dock">
+        <button class="nav-arrow" onclick="prevSection()" title="Previous Step">❮</button>
+        
+        <div class="nav-items-container">
+          <button class="nav-btn active" onclick="scrollToSection('step-intro')">Start</button>
+          <button class="nav-btn" onclick="scrollToSection('step-brazil')">Raw Mats</button>
+          <button class="nav-btn" onclick="scrollToSection('step-china')">Refining</button>
+          <button class="nav-btn" onclick="scrollToSection('step-malaysia')">Rare Earth</button>
+          <button class="nav-btn" onclick="scrollToSection('step-germany')">Chemicals</button>
+          <button class="nav-btn" onclick="scrollToSection('step-japan')">Precision</button>
+          <button class="nav-btn" onclick="scrollToSection('step-netherlands')">ASML</button>
+          <button class="nav-btn" onclick="scrollToSection('step-usa')">US Components</button>
+          <button class="nav-btn" onclick="scrollToSection('step-taiwan')">Fabrication</button>
+          <button class="nav-btn" onclick="scrollToSection('step-korea')">HBM</button>
+          <button class="nav-btn" onclick="scrollToSection('step-assembly')">Assembly</button>
+          <button class="nav-btn" onclick="scrollToSection('step-distribution')">Logistics</button>
+          <button class="nav-btn" onclick="scrollToSection('step-end')">End</button>
+          <button class="nav-btn" onclick="scrollToSection('step-conclusion')">Conclusion</button>
+        </div>
+
+        <button class="nav-arrow" onclick="nextSection()" title="Next Step">❯</button>
+      </div>
+    </div>
+
+    <!-- Right: Interactive Globe -->
+    <aside class="globe-wrapper" id="globe-container">
+      
+      <!-- Smart Stats Panel -->
+      <div class="stats-panel">
+        <div class="stats-title">JOURNAL LOG</div>
+        
+        <div class="stat-row">
+          <span class="stat-label">Borders</span>
+          <span><span id="stat-borders" class="stat-value">0</span></span>
+        </div>
+        
+        <div class="stat-row">
+          <span class="stat-label">Distance</span>
+          <span><span id="stat-km" class="stat-value">0</span> <span class="stat-unit">km</span></span>
+        </div>
+
+        <div class="stat-row">
+          <span class="stat-label">Countries</span>
+          <span><span id="stat-countries" class="stat-value">0</span></span>
+        </div>
+
+        <div class="stat-row">
+          <span class="stat-label">Timeline</span>
+          <span id="stat-time" class="stat-value" style="font-size: 0.9rem; color:#fff; text-shadow: 0 2px 4px #000;">0 weeks</span>
+        </div>
+      </div>
+
+      <!-- Histogram Panel -->
+      <div class="histogram-panel">
+        <!-- Content dynamically generated -->
+      </div>
+
+      <div class="tooltip"></div>
+      <div class="globe-overlay">
+        <span class="globe-label">Current Location</span>
+        <span class="globe-value" id="location-display">Global Overview</span>
+      </div>
+    </aside>
+  </div>
+
+  <script>
+    // --- Configuration ---
+    var width = 600,
+        height = 600,
+        sens = 0.25;
+
+    var projection = d3.geo.orthographic()
+      .scale(width / 2.5)
+      .rotate([0, 0])
+      .translate([width / 2, height / 2])
+      .clipAngle(90);
+
+    var path = d3.geo.path().projection(projection);
+
+    var svg = d3.select("#globe-container").append("svg")
+      .attr("width", "100%")
+      .attr("height", "100%")
+      .attr("viewBox", "0 0 " + width + " " + height)
+      .style("max-width", "600px");
+
+    // Groups for layering
+    var globeGroup = svg.append("g");
+    var arcGroup = svg.append("g"); 
+    var dotsGroup = svg.append("g"); 
+
+    var tooltip = d3.select(".tooltip");
+    var journeyHistory = []; // Stores coordinates for the final overlay
+
+    // --- Country Flag Mapping ---
+    var countryFlags = {
+      'global': '🌍',
+      'BR': '🇧🇷',
+      'CN': '🇨🇳',
+      'MY': '🇲🇾',
+      'DE': '🇩🇪',
+      'JP': '🇯🇵',
+      'NL': '🇳🇱',
+      'US': '🇺🇸',
+      'TW': '🇹🇼',
+      'KR': '🇰🇷',
+      'VN': '🇻🇳',
+      'SG': '🇸🇬'
+    };
+
+    // --- Country Visit Tracking ---
+    // Define all steps in order for histogram tracking
+    var allStepsInOrder = [
+      'step-intro', 'step-brazil', 'step-china', 'step-malaysia', 'step-germany',
+      'step-japan', 'step-netherlands', 'step-usa', 'step-taiwan', 'step-korea',
+      'step-substrates', 'step-assembly', 'step-distribution', 'step-end', 'step-conclusion'
+    ];
+    
+    var currentStepIndex = 0;
+
+    // --- Navigation Functions ---
+    function scrollToSection(id) {
+      var el = document.getElementById(id);
+      if(el) {
+        // Use scrollTop instead of scrollIntoView to avoid page scroll issues
+        var container = document.querySelector('.content-scroll');
+        var offsetTop = el.offsetTop - container.offsetTop;
+        container.scrollTo({
+          top: offsetTop - (container.clientHeight / 2) + (el.clientHeight / 2),
+          behavior: 'smooth'
+        });
+      }
+    }
+
+    function nextSection() {
+      var active = document.querySelector('.step.active');
+      if(active && active.nextElementSibling) {
+        scrollToSection(active.nextElementSibling.id);
+      }
+    }
+
+    function prevSection() {
+      var active = document.querySelector('.step.active');
+      if(active && active.previousElementSibling) {
+        scrollToSection(active.previousElementSibling.id);
+      }
+    }
+
+    // --- Stats Animation Function ---
+    function animateValue(obj, start, end, duration) {
+      let startTimestamp = null;
+      const step = (timestamp) => {
+        if (!startTimestamp) startTimestamp = timestamp;
+        const progress = Math.min((timestamp - startTimestamp) / duration, 1);
+        obj.innerHTML = Math.floor(progress * (end - start) + start);
+        if (progress < 1) {
+          window.requestAnimationFrame(step);
+        } else {
+          obj.innerHTML = end; 
+        }
+      };
+      window.requestAnimationFrame(step);
+    }
+
+    function updateStats(section) {
+      if(!section) return;
+      
+      var borders = parseInt(section.getAttribute('data-stat-borders')) || 0;
+      var kmStr = section.getAttribute('data-stat-km'); 
+      var kmClean = parseInt(kmStr.replace(/,/g, '')) || 0;
+      var countries = parseInt(section.getAttribute('data-stat-countries')) || 0;
+      var time = section.getAttribute('data-stat-time');
+
+      var elBorders = document.getElementById('stat-borders');
+      var elKm = document.getElementById('stat-km');
+      var elCountries = document.getElementById('stat-countries');
+      var elTime = document.getElementById('stat-time');
+
+      var currentBorders = parseInt(elBorders.innerText);
+      var currentKm = parseInt(elKm.innerText.replace(/,/g, ''));
+      var currentCountries = parseInt(elCountries.innerText);
+
+      if(currentBorders !== borders) {
+        animateValue(elBorders, currentBorders, borders, 1000);
+      }
+      if(currentKm !== kmClean) {
+        animateValue(elKm, currentKm, kmClean, 1000);
+        setTimeout(() => { elKm.innerHTML = kmStr; }, 1100);
+      }
+      if(currentCountries !== countries) {
+        animateValue(elCountries, currentCountries, countries, 1000);
+      }
+
+      elTime.innerText = time;
+    }
+
+    // --- Histogram Update Function ---
+    function updateHistogram(section) {
+      if(!section) return;
+      
+      // Find current step index
+      var sectionId = section.id;
+      currentStepIndex = allStepsInOrder.indexOf(sectionId);
+      if(currentStepIndex === -1) currentStepIndex = 0;
+      
+      // Recalculate histogram based on steps up to current position
+      var countryVisitCount = {};
+      
+      for(var i = 0; i <= currentStepIndex && i < allStepsInOrder.length; i++) {
+        var stepId = allStepsInOrder[i];
+        var stepEl = document.getElementById(stepId);
+        
+        if(stepEl) {
+          var countryCode = stepEl.getAttribute('data-country-code');
+          var countryName = stepEl.getAttribute('data-country-name');
+          
+          // Only count real countries, not global/Intro/Conclusion
+          if(countryCode && countryCode !== 'global') {
+            if(countryVisitCount[countryCode]) {
+              countryVisitCount[countryCode].count++;
+            } else {
+              countryVisitCount[countryCode] = {
+                name: countryName,
+                count: 1
+              };
+            }
+          }
+        }
+      }
+      
+      // Render histogram
+      renderHistogram(countryVisitCount);
+    }
+
+    function renderHistogram(countryVisitCount) {
+      var panelContainer = document.querySelector('.histogram-panel');
+      
+      // Sort countries by count descending
+      var sortedCountries = Object.keys(countryVisitCount).sort(function(a, b) {
+        return countryVisitCount[b].count - countryVisitCount[a].count;
+      });
+      
+      // Find max count for scaling
+      var maxCount = 1;
+      sortedCountries.forEach(function(code) {
+        if(countryVisitCount[code].count > maxCount) {
+          maxCount = countryVisitCount[code].count;
+        }
+      });
+      
+      // If no data yet, show placeholder
+      if(sortedCountries.length === 0) {
+        panelContainer.innerHTML = 
+          '<div class="histogram-title">Country Involvement Count</div>' +
+          '<div class="histogram-chart-wrapper">' +
+          '<div style="color: #888; font-size: 0.85rem; text-align: center; width: 100%; padding-top: 60px;">Start journey to see data</div>' +
+          '</div>';
+        return;
+      }
+      
+      // Create Y-axis labels
+      var yAxisHtml = '<div class="histogram-yaxis">';
+      for(var i = maxCount; i >= 0; i--) {
+        if(maxCount <= 3 || i % Math.ceil(maxCount / 4) === 0 || i === maxCount || i === 0) {
+          yAxisHtml += '<span class="yaxis-label">' + i + '</span>';
+        } else {
+          yAxisHtml += '<span class="yaxis-label"></span>';
+        }
+      }
+      yAxisHtml += '</div>';
+      
+      // Create bars HTML
+      var barsHtml = '<div class="histogram-chart" id="histogram-chart">';
+      sortedCountries.forEach(function(code) {
+        var data = countryVisitCount[code];
+        var barHeight = Math.max(8, (data.count / maxCount) * 130);
+        var flag = countryFlags[code] || '🏳️';
+        
+        barsHtml += '<div class="bar-container">';
+        barsHtml += '<div class="bar" style="height: ' + barHeight + 'px;" title="' + data.name + ': ' + data.count + '"></div>';
+        barsHtml += '<div class="bar-flag">' + flag + '</div>';
+        barsHtml += '<div class="bar-label">' + (data.name.length > 6 ? data.name.substring(0, 5) + '..' : data.name) + '</div>';
+        barsHtml += '</div>';
+      });
+      barsHtml += '</div>';
+      
+      // Update panel
+      panelContainer.innerHTML = 
+        '<div class="histogram-title">Country Involvement Count</div>' +
+        '<div class="histogram-chart-wrapper">' +
+        yAxisHtml +
+        barsHtml +
+        '</div>';
+    }
+
+    // --- Globe Render Logic ---
+    // Store current coordinates for proper dot positioning
+    var currentCoords = null;
+    var isInConclusionMode = false;
+    var conclusionLocationVisits = {}; // Store conclusion dots data for updating
+
+    function drawMap(error, world) {
+      if(typeof topojson === 'undefined') {
+        alert("Error: The TopoJSON library did not load correctly.");
+        return;
+      }
+
+      if(error) {
+        console.error("Error loading map data:", error);
+        d3.select("#globe-container").append("p").text("Error loading map data.");
+        return;
+      }
+
+      var countries = topojson.feature(world, world.objects.countries).features;
+
+      // 1. Water Sphere
+      globeGroup.append("path")
+        .datum({type: "Sphere"})
+        .attr("class", "water")
+        .attr("d", path)
+        .call(d3.behavior.drag()
+          .origin(function() { 
+            var r = projection.rotate(); 
+            return {x: r[0] / sens, y: -r[1] / sens}; 
+          })
+          .on("drag", function() {
+            d3.event.sourceEvent.stopPropagation(); 
+            
+            var rotate = projection.rotate();
+            projection.rotate([d3.event.x * sens, -d3.event.y * sens, rotate[2]]);
+            globeGroup.selectAll("path.land").attr("d", path);
+            arcGroup.selectAll("path").attr("d", path);
+            updateDots();
+            updateConclusionDots(); // Update conclusion dots during drag
+            globeGroup.selectAll(".focused").classed("focused", focused = false);
+          }));
+
+      // 2. Land Countries
+      globeGroup.selectAll("path.land")
+        .data(countries)
+        .enter().append("path")
+        .attr("class", "land")
+        .attr("d", path);
+
+      // 3. Dots
+      var currentDot = dotsGroup.append("circle").attr("class", "location-dot active");
+      var prevDot = dotsGroup.append("circle").attr("class", "location-dot prev");
+
+      focusLocation(document.querySelector('.step'));
+
+      const observerOptions = {
+        root: document.querySelector('.content-scroll'),
+        threshold: 0.5 
+      };
+
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
+            entry.target.classList.add('active');
+            
+            updateStats(entry.target);
+            updateHistogram(entry.target);
+
+            var sectionId = entry.target.id;
+            var activeBtn = document.querySelector('.nav-btn[onclick*="' + sectionId + '"]');
+            if(activeBtn) {
+              document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+              activeBtn.classList.add('active');
+              // Removed scrollIntoView that was causing the panel issue
+              // Instead, just ensure button is visible without triggering scroll
+              var container = document.querySelector('.nav-items-container');
+              var btnLeft = activeBtn.offsetLeft;
+              var btnRight = btnLeft + activeBtn.offsetWidth;
+              var scrollLeft = container.scrollLeft;
+              var containerWidth = container.clientWidth;
+              
+              if(btnLeft < scrollLeft || btnRight > scrollLeft + containerWidth) {
+                container.scrollLeft = btnLeft - (containerWidth / 2) + (activeBtn.offsetWidth / 2);
+              }
+            }
+
+            focusLocation(entry.target);
+          }
+        });
+      }, observerOptions);
+
+      document.querySelectorAll('.step').forEach(step => {
+        observer.observe(step);
+      });
+      
+      // Initialize histogram
+      renderHistogram({});
+    }
+
+    var previousCoords = null;
+
+    function focusLocation(element) {
+      if(!element) return;
+
+      var lat = parseFloat(element.getAttribute('data-lat'));
+      var lon = parseFloat(element.getAttribute('data-lon'));
+      var name = element.getAttribute('data-name');
+      var isIntro = element.getAttribute('data-is-intro') === 'true';
+      var isConclusion = element.getAttribute('data-is-conclusion') === 'true';
+
+      document.getElementById('location-display').innerText = name;
+
+      // --- Conclusion Action: Superimpose All Routes ---
+      if (isConclusion) {
+          drawFullHistory(currentStepIndex);
+          return; 
+      }
+
+      // --- If leaving conclusion mode, clear conclusion elements ---
+      if (isInConclusionMode) {
+          isInConclusionMode = false;
+          dotsGroup.selectAll("circle.conclusion-dot").remove();
+          dotsGroup.selectAll("text").remove();
+      }
+
+      // --- Intro Action: Show global view, no specific location ---
+      if (isIntro) {
+          // Clear any arcs and dots
+          arcGroup.selectAll("path").remove();
+          dotsGroup.selectAll("circle").style("opacity", 0);
+          
+          // Rotate to a nice global view
+          var targetRotate = [0, -20];
+          d3.transition()
+            .duration(1500)
+            .tween("rotate", function() {
+              var r = d3.interpolate(projection.rotate(), targetRotate);
+              return function(t) {
+                var rot = r(t);
+                projection.rotate(rot);
+                globeGroup.selectAll("path.land").attr("d", path);
+              };
+            });
+          return;
+      }
+
+      // --- Validate coordinates ---
+      if (isNaN(lat) || isNaN(lon)) {
+          return;
+      }
+
+      // --- Store Journey History ---
+      // Get country info for this location
+      var countryCode = element.getAttribute('data-country-code') || '';
+      var countryName = element.getAttribute('data-country-name') || name;
+      
+      // Add coords to history if they are new
+      var lastInHistory = journeyHistory.length > 0 ? journeyHistory[journeyHistory.length-1] : null;
+      if (!lastInHistory || lastInHistory.lat !== lat || lastInHistory.lon !== lon) {
+          journeyHistory.push({lat: lat, lon: lon, countryCode: countryCode, countryName: countryName});
+      }
+
+      // --- Normal Flow: Draw Single Route ---
+      var targetRotate = [-lon, -lat];
+      
+      // Draw arc only if we have a previous valid location
+      if (previousCoords) {
+          drawFlightArc(previousCoords, [lon, lat]);
+      }
+
+      // Store current coords for proper dot positioning during rotation
+      currentCoords = [lon, lat];
+      
+      // Set initial dot position
+      var currentXY = projection(currentCoords);
+      dotsGroup.select(".location-dot.active")
+        .attr("cx", currentXY[0])
+        .attr("cy", currentXY[1])
+        .style("opacity", 1);
+
+      if(previousCoords) {
+        var prevXY = projection(previousCoords);
+        dotsGroup.select(".location-dot.prev")
+          .attr("cx", prevXY[0])
+          .attr("cy", prevXY[1])
+          .style("opacity", 0.7);
+      }
+
+      previousCoords = currentCoords;
+
+      d3.transition()
+        .duration(1500)
+        .tween("rotate", function() {
+          var r = d3.interpolate(projection.rotate(), targetRotate);
+          return function(t) {
+            var rot = r(t);
+            projection.rotate(rot);
+            globeGroup.selectAll("path.land").attr("d", path);
+            arcGroup.selectAll("path").attr("d", path);
+            updateDots(); // Now updates both active and prev dots
+          };
+        });
+    }
+
+    // New Function to draw ALL routes with pulsing dots
+    function drawFullHistory(stepIndex) {
+        // Set conclusion mode
+        isInConclusionMode = true;
+        
+        arcGroup.selectAll("path").remove(); // Clear current single arc
+        dotsGroup.selectAll("circle").remove(); // Clear all existing dots
+        dotsGroup.selectAll("text").remove(); // Clear all flag labels
+        
+        // Build journey history based on current step index
+        var currentJourney = [];
+        for (var i = 0; i <= stepIndex && i < allStepsInOrder.length; i++) {
+            var stepId = allStepsInOrder[i];
+            var stepEl = document.getElementById(stepId);
+            
+            if (stepEl) {
+                var lat = parseFloat(stepEl.getAttribute('data-lat'));
+                var lon = parseFloat(stepEl.getAttribute('data-lon'));
+                var countryCode = stepEl.getAttribute('data-country-code') || '';
+                var countryName = stepEl.getAttribute('data-country-name') || '';
+                
+                // Only add if valid coordinates
+                if (!isNaN(lat) && !isNaN(lon)) {
+                    currentJourney.push({
+                        lat: lat,
+                        lon: lon,
+                        countryCode: countryCode,
+                        countryName: countryName
+                    });
+                }
+            }
+        }
+        
+        // If no valid journey, just show global view
+        if (currentJourney.length === 0) {
+            var targetRotate = [0, -20];
+            d3.transition()
+              .duration(1500)
+              .tween("rotate", function() {
+                var r = d3.interpolate(projection.rotate(), targetRotate);
+                return function(t) {
+                  var rot = r(t);
+                  projection.rotate(rot);
+                  globeGroup.selectAll("path.land").attr("d", path);
+                };
+              });
+            return;
+        }
+        
+        // Calculate visit counts grouped by COUNTRY (not by location)
+        conclusionLocationVisits = {};
+        var countryLocations = {}; // Store all locations per country for centroid calculation
+        
+        for (var i = 0; i < currentJourney.length; i++) {
+            var loc = currentJourney[i];
+            var countryCode = loc.countryCode;
+            
+            // Skip if no country code (intro, conclusion, etc.)
+            if (!countryCode || countryCode === 'global') continue;
+            
+            if (!conclusionLocationVisits[countryCode]) {
+                conclusionLocationVisits[countryCode] = {
+                    countryCode: countryCode,
+                    countryName: loc.countryName,
+                    count: 0,
+                    latSum: 0,
+                    lonSum: 0,
+                    locations: []
+                };
+            }
+            conclusionLocationVisits[countryCode].count++;
+            conclusionLocationVisits[countryCode].latSum += loc.lat;
+            conclusionLocationVisits[countryCode].lonSum += loc.lon;
+            conclusionLocationVisits[countryCode].locations.push({lat: loc.lat, lon: loc.lon});
+        }
+        
+        // Calculate centroid for each country (average of all locations)
+        var countryCodes = Object.keys(conclusionLocationVisits);
+        countryCodes.forEach(function(code) {
+            var country = conclusionLocationVisits[code];
+            country.lat = country.latSum / country.count;  // Centroid latitude
+            country.lon = country.lonSum / country.count;  // Centroid longitude
+        });
+        
+        // Find max count for scaling dot sizes
+        var maxVisitCount = 1;
+        for (var code in conclusionLocationVisits) {
+            if (conclusionLocationVisits[code].count > maxVisitCount) {
+                maxVisitCount = conclusionLocationVisits[code].count;
+            }
+        }
+        
+        // Draw all segments BEFORE transition
+        for (var i = 0; i < currentJourney.length - 1; i++) {
+            var start = [currentJourney[i].lon, currentJourney[i].lat];
+            var end = [currentJourney[i+1].lon, currentJourney[i+1].lat];
+            
+            var points = [];
+            var interpolator = d3.geo.interpolate(start, end);
+            for(var j=0; j<=20; j++) {
+                points.push(interpolator(j/20));
+            }
+            var lineString = {type: "LineString", coordinates: points};
+            
+            arcGroup.append("path")
+                .datum(lineString)
+                .attr("class", "history-arc")
+                .attr("d", path);
+        }
+
+        // Create pulsing dots BEFORE transition (with current projection state)
+        countryCodes.forEach(function(code, index) {
+            var country = conclusionLocationVisits[code];
+            var xy = projection([country.lon, country.lat]);
+            
+            // Calculate dot size based on visit count (min 6px, max 16px)
+            var baseSize = 6 + (country.count / maxVisitCount) * 10;
+            
+            // Stagger the animation start for visual effect
+            var animDelay = index * 0.12;
+            
+            dotsGroup.append("circle")
+                .datum(country)
+                .attr("class", "conclusion-dot pulsing")
+                .attr("cx", xy[0])
+                .attr("cy", xy[1])
+                .attr("r", baseSize)
+                .style("opacity", 0)
+                .style("animation-delay", animDelay + "s");
+        });
+        
+        // Add flag labels BEFORE transition
+        countryCodes.forEach(function(code, index) {
+            var country = conclusionLocationVisits[code];
+            var xy = projection([country.lon, country.lat]);
+            var flag = countryFlags[code] || '';
+            
+            if (flag && country.count >= 1) {
+                dotsGroup.append("text")
+                    .datum(country)
+                    .attr("x", xy[0] + 12)
+                    .attr("y", xy[1] + 4)
+                    .attr("font-size", "10px")
+                    .style("opacity", 0)
+                    .text(flag);
+            }
+        });
+        
+        // Now start rotation transition
+        var targetRotate = [0, -20]; 
+        
+        d3.transition()
+          .duration(2000)
+          .tween("rotate", function() {
+            var r = d3.interpolate(projection.rotate(), targetRotate);
+            return function(t) {
+              var rot = r(t);
+              projection.rotate(rot);
+              globeGroup.selectAll("path.land").attr("d", path);
+              // Redraw all history arcs every frame during rotation
+              arcGroup.selectAll("path.history-arc").attr("d", path);
+              // Update all conclusion dots positions
+              updateConclusionDots();
+            };
+          })
+          .each("end", function() {
+              // Fade in dots after rotation completes
+              dotsGroup.selectAll("circle.conclusion-dot")
+                  .transition()
+                  .duration(500)
+                  .style("opacity", 1);
+              
+              // Fade in flag labels
+              dotsGroup.selectAll("text")
+                  .transition()
+                  .duration(400)
+                  .style("opacity", 1);
+          });
+    }
+
+    function updateDots() {
+      // Update active dot position during rotation
+      if(currentCoords) {
+        var currentXY = projection(currentCoords);
+        dotsGroup.select(".location-dot.active")
+          .attr("cx", currentXY[0])
+          .attr("cy", currentXY[1]);
+      }
+      
+      // Update prev dot position during rotation
+      if(previousCoords) {
+        var prevXY = projection(previousCoords);
+        dotsGroup.select(".location-dot.prev")
+          .attr("cx", prevXY[0])
+          .attr("cy", prevXY[1]);
+      }
+    }
+    
+    function updateConclusionDots() {
+      // Only update if we're in conclusion mode
+      if (!isInConclusionMode) return;
+      
+      // Get current rotation
+      var rotation = projection.rotate();
+      
+      // Update all conclusion dots positions and visibility
+      dotsGroup.selectAll("circle.conclusion-dot").each(function(d) {
+        var dot = d3.select(this);
+        
+        // Calculate angular distance from globe center
+        // Point is visible if it's on the front side of the globe
+        var dlon = d.lon - (-rotation[0]);
+        var dlat = d.lat - (-rotation[1]);
+        
+        // Normalize longitude difference to -180 to 180
+        while (dlon > 180) dlon -= 360;
+        while (dlon < -180) dlon += 360;
+        
+        // Calculate angular distance (spherical)
+        var cosAngle = Math.sin(d.lat * Math.PI / 180) * Math.sin(-rotation[1] * Math.PI / 180) +
+                       Math.cos(d.lat * Math.PI / 180) * Math.cos(-rotation[1] * Math.PI / 180) * 
+                       Math.cos(dlon * Math.PI / 180);
+        
+        // If cosAngle < 0, point is on back side of globe
+        var isVisible = cosAngle > 0;
+        
+        if (isVisible) {
+          var xy = projection([d.lon, d.lat]);
+          if (xy) {
+            dot.attr("cx", xy[0])
+               .attr("cy", xy[1])
+               .style("display", "block");
+          }
+        } else {
+          dot.style("display", "none");
+        }
+      });
+      
+      // Update all flag label positions and visibility
+      dotsGroup.selectAll("text").each(function(d) {
+        var text = d3.select(this);
+        if (d && d.lon !== undefined && d.lat !== undefined) {
+          var rotation = projection.rotate();
+          
+          var dlon = d.lon - (-rotation[0]);
+          var dlat = d.lat - (-rotation[1]);
+          
+          while (dlon > 180) dlon -= 360;
+          while (dlon < -180) dlon += 360;
+          
+          var cosAngle = Math.sin(d.lat * Math.PI / 180) * Math.sin(-rotation[1] * Math.PI / 180) +
+                         Math.cos(d.lat * Math.PI / 180) * Math.cos(-rotation[1] * Math.PI / 180) * 
+                         Math.cos(dlon * Math.PI / 180);
+          
+          var isVisible = cosAngle > 0;
+          
+          if (isVisible) {
+            var xy = projection([d.lon, d.lat]);
+            if (xy) {
+              text.attr("x", xy[0] + 12)
+                  .attr("y", xy[1] + 4)
+                  .style("display", "block");
+            }
+          } else {
+            text.style("display", "none");
+          }
+        }
+      });
+    }
+
+    function drawFlightArc(start, end) {
+      arcGroup.selectAll("path").remove();
+
+      if (!start || !end) return;
+
+      var points = [];
+      var interpolator = d3.geo.interpolate(start, end);
+      for(var i=0; i<=20; i++) {
+        points.push(interpolator(i/20));
+      }
+      var lineString = {type: "LineString", coordinates: points};
+
+      arcGroup.append("path")
+        .datum(lineString)
+        .attr("class", "flight-arc")
+        .attr("d", path);
+    }
+
+    var mapUrl = "https://unpkg.com/world-atlas@2.0.2/countries-110m.json";
+    
+    window.onload = function() {
+        if (typeof d3 === 'undefined') {
+            alert("D3 Library failed to load.");
+            return;
+        }
+        d3.json(mapUrl, function(error, world) {
+            drawMap(error, world);
+        });
+    };
+
+    window.addEventListener('resize', function() {
+        // handled by viewBox
+    });
+
+  </script>
+</body>
+</html>

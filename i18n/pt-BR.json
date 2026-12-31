@@ -1,0 +1,264 @@
+{
+  "meta": {
+    "code": "pt-BR",
+    "name": "Portuguese (Brazil)",
+    "native": "Português (Brasil)",
+    "dir": "ltr"
+  },
+  "page": {
+    "title": "A Jornada de 27.700 Milhas das GPUs",
+    "header_title": "A Jornada de 27.700 Milhas",
+    "header_subtitle": "Do Silício ao Data Center"
+  },
+  "stats": {
+    "journal_log": "REGISTRO DA JORNADA",
+    "borders": "Fronteiras",
+    "distance": "Distância",
+    "countries": "Países",
+    "timeline": "Linha do Tempo",
+    "km_unit": "km"
+  },
+  "step_times": {
+    "step-intro": "0 semanas",
+    "step-brazil": "3 dias",
+    "step-china": "2 semanas",
+    "step-malaysia": "3 semanas",
+    "step-germany": "4 semanas",
+    "step-japan": "5 semanas",
+    "step-netherlands": "6 semanas",
+    "step-usa": "7 semanas",
+    "step-taiwan": "10 semanas",
+    "step-korea": "11 semanas",
+    "step-substrates": "12 semanas",
+    "step-assembly": "14 semanas",
+    "step-distribution": "18 semanas",
+    "step-end": "6 meses",
+    "step-conclusion": "Concluído"
+  },
+  "location": {
+    "current": "Localização Atual",
+    "global_overview": "Visão Global"
+  },
+  "histogram": {
+    "title": "Contagem de Envolvimento dos Países",
+    "empty": "Inicie a jornada para ver os dados"
+  },
+  "nav": {
+    "previous": "Etapa Anterior",
+    "next": "Próxima Etapa",
+    "start": "Início",
+    "raw_mats": "Matérias-primas",
+    "refining": "Refino",
+    "rare_earth": "Terras Raras",
+    "chemicals": "Produtos Químicos",
+    "precision": "Precisão",
+    "asml": "ASML",
+    "us_components": "Componentes EUA",
+    "fabrication": "Fabricação",
+    "hbm": "HBM",
+    "assembly": "Montagem",
+    "logistics": "Logística",
+    "end": "Fim",
+    "conclusion": "Conclusão",
+    "substrates": "Substratos"
+  },
+  "controls": {
+    "theme_toggle": "Alternar tema",
+    "language_label": "Idioma",
+    "play": "Reproduzir jornada",
+    "pause": "Pausar jornada",
+    "reset": "Redefinir visualização",
+    "zoom_in": "Ampliar",
+    "zoom_out": "Reduzir",
+    "auto_rotate": "Rotacionar globo automaticamente"
+  },
+  "sections": {
+    "step-intro": {
+      "title": "A Cadeia de Suprimentos Invisível",
+      "paragraphs": [
+        "Uma única GPU não é produto de uma única nação, mas uma sinfonia de logística global. Ela atravessa 80–90 fronteiras e percorre mais de 27.700 milhas antes de chegar a um data center.",
+        "Role para acompanhar a jornada da areia bruta ao hardware de IA finalizado."
+      ]
+    },
+    "step-brazil": {
+      "kicker": "Silício: Fronteira 1",
+      "title": "O Início Bruto",
+      "paragraphs": [
+        "A jornada começa com areia de quartzo extraída no Brasil. Esta sílica de pureza ultra-alta é o elemento fundamental a partir do qual todos os circuitos integrados nascem."
+      ],
+      "risk": "O silício metálico tem várias fontes, mas o quartzo de altíssima pureza para os cadinhos de cristal vem de pouquíssimos locais, sobretudo Spruce Pine, nos EUA."
+    },
+    "step-china": {
+      "kicker": "Silício: Fronteiras 2 e 3",
+      "title": "Refino Metalúrgico",
+      "paragraphs": [
+        "A matéria-prima chega à China, onde vira silício metalúrgico e depois polissilício. A China produz a maior parte do polissilício de grau solar; no grau ultrapuro usado em chips, lideram a alemã Wacker, a americana Hemlock e a japonesa Tokuyama. Esta rota é ilustrativa."
+      ],
+      "risk": "O polissilício para chips exige longa homologação, então não se troca de fornecedor rapidamente."
+    },
+    "step-malaysia": {
+      "kicker": "Terras Raras: Fronteiras 5 e 6",
+      "title": "Separação e Processamento",
+      "paragraphs": [
+        "O minério de terras raras é extraído na Austrália e enviado para a Malásia para processamento. A Lynas opera a maior planta de processamento de terras raras fora da China, fornecendo elementos críticos como neodímio e praseodímio usados em motores de ímãs e equipamentos de alta precisão."
+      ],
+      "risk": "A China domina a separação de terras raras; a Lynas é a principal alternativa de grande porte."
+    },
+    "step-germany": {
+      "kicker": "Químicos e Óptica: Fronteira 8",
+      "title": "Químicos e Óptica",
+      "paragraphs": [
+        "A Alemanha fornece produtos químicos de alta pureza (Merck, BASF) e dois itens sem os quais a litografia EUV não funciona: a óptica de espelhos da ZEISS e o laser de CO2 de alta potência da TRUMPF."
+      ],
+      "risk": "Não há substituto pronto para a óptica EUV nem para o laser de excitação."
+    },
+    "step-japan": {
+      "kicker": "Produtos Químicos e Fatiadores: Fronteiras 9 e 12",
+      "title": "Fotorresiste e Crescimento de Cristais",
+      "paragraphs": [
+        "O Japão é um centro de manufatura de materiais e equipamentos de alta tecnologia. A Shin-Etsu e a SUMCO produzem a maior parte dos lingotes de silício monocristalino do mundo, enquanto a JSR e a Tokyo Ohka Kogyo dominam o mercado de fotorresiste EUV."
+      ],
+      "risk": "Empresas japonesas têm grande fatia dos wafers de silício e dos fotorresistes avançados."
+    },
+    "step-netherlands": {
+      "kicker": "Equipamentos: Fase 3",
+      "title": "Montagem da Máquina EUV",
+      "paragraphs": [
+        "A máquina mais complexa já construída é montada nos Países Baixos. Os sistemas de litografia EUV da ASML são entregues a mais de US$ 200M por unidade, pesam 180 toneladas métricas e requerem três aviões cargueiros (747) para entrega — sem eles, chips abaixo de 7nm não podem ser fabricados."
+      ],
+      "risk": "A ASML é a única fabricante de máquinas de litografia EUV."
+    },
+    "step-usa": {
+      "kicker": "Componentes dos EUA: Fase 3",
+      "title": "Fontes de Luz e Sistemas de Vácuo",
+      "paragraphs": [
+        "Fornecedores dos EUA abastecem tanto os equipamentos quanto o projeto. A Cymer, de San Diego, pertencente à ASML, fabrica a fonte de luz EUV; Applied Materials, Lam Research e KLA fornecem máquinas para as fábricas; Synopsys e Cadence, o software de projeto de chips."
+      ],
+      "risk": "Os controles de exportação e o software de projeto dos EUA alcançam toda a cadeia."
+    },
+    "step-taiwan": {
+      "kicker": "Fases 3 e 4",
+      "title": "Fabricação (A Fab)",
+      "paragraphs": [
+        "A máquina EUV chega a Taiwan, junto com químicos e wafers importados. A capacidade anual da TSMC passou de 17 milhões de wafers equivalentes a 12 polegadas em 2025. Um wafer rende apenas algumas dezenas dos maiores chips de GPU, que depois são unidos à memória pelo encapsulamento avançado CoWoS."
+      ],
+      "risk": "A maioria dos chips de IA mais avançados é fabricada e encapsulada aqui."
+    },
+    "step-korea": {
+      "kicker": "Fase 5: Memória HBM",
+      "title": "Montagem da Pilha de Memória",
+      "paragraphs": [
+        "A memória de alta largura de banda (HBM) é empilhada e enviada a Taiwan. SK hynix e Samsung, da Coreia do Sul, com a americana Micron, são as fornecedoras. Cada pilha liga de 8 a 16 chips DRAM com milhares de vias através do silício (TSV) e transfere mais de 1 TB por segundo."
+      ],
+      "risk": "Três empresas fornecem quase toda a HBM, e a demanda superou a oferta."
+    },
+    "step-substrates": {
+      "kicker": "Fase 6: Substratos",
+      "title": "Materiais de Embalagem Avançada",
+      "paragraphs": [
+        "O substrato sustenta o chip e leva milhares de sinais de alta velocidade à placa de circuito. As japonesas Ibiden e Shinko e a taiwanesa Unimicron estão entre as principais fabricantes, e a maioria depende do filme isolante ABF da japonesa Ajinomoto."
+      ],
+      "risk": "Poucos fornecedores, e nova capacidade leva anos."
+    },
+    "step-assembly": {
+      "kicker": "Fases 5 e 7",
+      "title": "Montagem Final da Placa",
+      "paragraphs": [
+        "Chips encapsulados e memória viram hardware pronto. Os aceleradores de IA são integrados a servidores por empresas como Foxconn, Quanta e Wistron; as placas de vídeo de consumo são montadas principalmente na China e no Vietnã, com cooler, circuitos de energia e placa."
+      ],
+      "risk": "A montagem muda de país com mais facilidade que qualquer etapa anterior."
+    },
+    "step-distribution": {
+      "kicker": "Fase 8",
+      "title": "O Centro Logístico",
+      "paragraphs": [
+        "O hardware pronto passa por polos como Singapura. O porto movimentou cerca de 44,7 milhões de contêineres (TEU) em 2025, e o megaporto de Tuas deve chegar a 65 milhões de TEU de capacidade na década de 2040. Chips de IA, de alto valor, viajam principalmente de avião."
+      ],
+      "risk": "A carga pode ser desviada para outros polos, com custo de tempo e dinheiro."
+    },
+    "step-end": {
+      "kicker": "Fase 8",
+      "title": "Implantação em Data Center",
+      "paragraphs": [
+        "A última etapa cruza o Pacífico até Los Angeles. De lá, o hardware segue para grandes data centers em estados como Virgínia, Texas e Arizona, integrando clusters de dezenas de milhares de GPUs. Hoje, a energia da rede costuma limitar a velocidade de ativação."
+      ],
+      "risk": "Energia, refrigeração e conexão à rede limitam a implantação."
+    },
+    "step-conclusion": {
+      "title": "O Quadro Completo",
+      "paragraphs": [
+        "Uma única interrupção — disputa comercial, controle de exportação, guerra ou desastre natural — se espalha por toda esta cadeia de 27.700 milhas. A GPU é um triunfo da coordenação entre países, apoiada em uma das cadeias de suprimentos mais frágeis geopoliticamente já criadas."
+      ]
+    }
+  },
+  "ui": {
+    "illustrative": "A rota e os contadores são ilustrativos: muitos desses fluxos ocorrem em paralelo.",
+    "mi_unit": "mi",
+    "units": "Alternar km / milhas",
+    "fullscreen": "Tela cheia",
+    "help": "Atalhos de teclado",
+    "sources": "Fontes",
+    "close": "Fechar",
+    "risk_map": "Mapa de risco de gargalos",
+    "players": "Principais empresas",
+    "chokepoint": "Concentração da oferta",
+    "simulate": "Simular uma interrupção",
+    "stop_sim": "Encerrar simulação",
+    "blocked": "Etapas seguintes bloqueadas: {n}",
+    "countries_panel": "Etapas por país",
+    "stage": "Etapa",
+    "photo": "Foto",
+    "menu": "Etapas",
+    "level": {
+      "2": "Moderado",
+      "3": "Alto",
+      "4": "Grave",
+      "5": "Crítico"
+    },
+    "sources_note": "Dados verificados em dezembro de 2026. Os links exigem internet; o aplicativo, não.",
+    "keys": [
+      "Etapa anterior / próxima",
+      "Primeira / última etapa",
+      "Reproduzir / pausar",
+      "Redefinir visualização",
+      "Ampliar / reduzir",
+      "Alternar tema"
+    ],
+    "photos": "Fotos",
+    "get_photos": "Baixar fotos reais",
+    "add_photos": "Adicionar minhas fotos",
+    "add_photo": "Adicionar foto",
+    "save_copy": "Salvar cópia offline com fotos",
+    "clear_photos": "Remover fotos salvas",
+    "downloading": "Baixando fotos {n}/{m}",
+    "photos_ready": "{n} de {m} etapas têm fotos, salvas para uso offline",
+    "photos_fail": "Não foi possível baixar. Conecte-se à internet e tente novamente.",
+    "no_photo": "Sem foto ainda",
+    "toggle_text": "Mostrar ou ocultar o texto",
+    "photos_note": "As fotos vêm do Wikimedia Commons, com autor e licença. Suas próprias fotos aparecem primeiro.",
+    "route": "Rota",
+    "about": "Sobre",
+    "delay": "Segundos por cena na reprodução automática",
+    "about_scope": "A Licença MIT cobre o código e os textos deste app. Bibliotecas, fontes, dados do mapa e fotos mantêm suas próprias licenças, indicadas junto a eles ou nas pastas licenses e images."
+  },
+  "countries": {
+    "BR": "Brasil",
+    "CN": "China",
+    "AU": "Austrália",
+    "MY": "Malásia",
+    "DE": "Alemanha",
+    "JP": "Japão",
+    "NL": "Países Baixos",
+    "US": "Estados Unidos",
+    "TW": "Taiwan",
+    "KR": "Coreia do Sul",
+    "VN": "Vietnã",
+    "SG": "Singapura"
+  },
+  "loading": {
+    "globe": "Carregando dados do globo..."
+  },
+  "errors": {
+    "map": "Erro ao carregar os dados do mapa."
+  }
+}
